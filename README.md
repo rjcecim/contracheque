@@ -3,8 +3,8 @@
   <p>Ferramenta de simulação de contracheque para servidores do Tribunal de Contas do Estado do Pará</p>
   
   ![Status](https://img.shields.io/badge/Status-Em%20Produção-brightgreen)
-  ![Versão](https://img.shields.io/badge/Versão-1.0.0-blue)
-  </div>
+  ![Versão](https://img.shields.io/badge/Versão-1.1.0-blue)
+</div>
 
 ## 🌟 Visão Geral
 
@@ -13,85 +13,82 @@ O Simulador de Contracheque é uma aplicação web que permite aos servidores do
 ## ✨ Funcionalidades
 
 ### 🎯 Cálculos Automáticos
-- 💰 Cálculo de vencimento base por cargo, classe e referência
-- 📊 Cálculo automático de benefícios e adicionais
-- 🧮 Descontos de INSS e IRRF com base nas tabelas vigentes
-- 📝 Geração de demonstrativo detalhado
+- 💰 **Vencimento Base**: Cálculo automático baseado em cargo, classe e referência.
+- � **Reajustes Sucessivos**: Possibilidade de adicionar múltiplos reajustes percentuais cumulativos.
+- 📊 **Benefícios e Adicionais**:
+  - Gratificação de Nível Superior e Função Gratificada.
+  - Adicional de Qualificação (Títulos e Cursos).
+  - Adicional de Tempo de Serviço (ATS) com validação de limite máximo (60%).
+  - Abono Produtividade Coletiva ajustável (0% a 100%).
+- 🧮 **Descontos de INSS e IRRF**: Cálculo automático com base nas tabelas vigentes e número de dependentes.
 
 ### 🛠️ Opções de Configuração
-- 🏛️ Seleção de cargo (Auditor, Analista, Técnico, etc.)
-- 📊 Classes (A a E) e níveis de referência (1 a 4)
-- 🎓 Títulos acadêmicos (Especialização, Mestrado, Doutorado)
-- 👨‍👩‍👧‍👦 Número de dependentes para cálculo do IR
-- 🏖️ Opção de férias
-- 💼 Funções gratificadas (Gerente, Coordenador)
+- 🏛️ **Cargos**: Seleção completa de cargos (Auditor, Analista, Técnico, Motorista, etc.).
+- 🎓 **Qualificação**: Inclusão de títulos (Especialização, Mestrado, Doutorado).
+- 👨‍👩‍👧‍👦 **Dependentes**: Cálculo automático da dedução de IRRF.
+- 🏖️ **Férias**: Simulação de 1/3 de férias com tributação específica.
+- 💼 **Funções**: Opções para Gerente e Coordenador.
 
 ### 💸 Descontos Disponíveis
-- 🏥 TCE-UNIMED BELÉM
-- 🤝 SINDICONTAS-PA (Contribuição Sindical)
-- 🦷 ASTCEMP-UNIODONTO (Plano Odontológico)
-- 🏢 ASTCEMP-MENSALIDADE
+- 🏥 **TCE-UNIMED BELÉM**: 4.5% sobre a base previdenciária.
+- 🤝 **Contribuição Sindical**:
+  - **SINDICONTAS-PA**: Valor fixo (R$ 40,00).
+  - **AUD-TCE/PA**: 0.8% sobre Vencimento + Grat. Nível Superior.
+- 🦷 **ASTCEMP-UNIODONTO**: Cálculo baseado no número de beneficiários (Titular + Dependentes).
+- 🏢 **ASTCEMP-MENSALIDADE**: Valor fixo associativo.
+
+### �️ Recursos Extras
+- **Impressão Otimizada**: Layout limpo para impressão, convertendo campos de entrada em texto estático para uma apresentação profissional.
+- **Rubricas Simuladas**: Utilização dos códigos reais do sistema (ex: P001, P316, D031).
+
+## 📊 Rubricas do Sistema
+
+O simulador utiliza as seguintes referências para maior fidelidade:
+
+| Tipo | Rubrica | Descrição |
+|------|---------|-----------|
+| **Proventos** | P001 | VENCIMENTO |
+| | P002 | GRAT. NÍVEL SUPERIOR |
+| | P031 | ADIC. TEMPO SERVIÇO |
+| | P331 | ABONO PRODUTIVIDADE COLETIVA |
+| | P316 | ADICIONAL QUALIFIC./CURSOS |
+| | P317 | ADICIONAL QUALIFIC./TÍTULOS |
+| | P307 | REPRESENTAÇÃO - FUNC. GRAT. |
+| | P025 | 1/3 FÉRIAS |
+| **Descontos** | D025 | FINANPREV CONTRIBUICAO (14%) |
+| | D031 | IMPOSTO DE RENDA |
+| | D070 | TCE-UNIMED BELÉM |
+| | D303 | SINDICONTAS-PA CONTRIBUIÇÃO |
+| | D351 | AUD-TCE/PA |
+| | D019 | ASTCEMP-MENSALIDADE |
+| | D042 | ASTCEMP-UNIODONTO |
 
 ## 🚀 Como Usar
 
-1. **Selecione seu Cargo**
-   - Escolha seu cargo na lista suspensa
-   - Selecione a classe (A a E) e a referência (1 a 4)
-   - O vencimento base será calculado automaticamente
-
-2. **Adicione Benefícios**
-   - Selecione títulos acadêmicos, se aplicável
-   - Adicione cursos adicionais
-   - Informe o número de dependentes
-   - Selecione função gratificada, se for o caso
-
-3. **Configure Descontos**
-   - Ative/desative os descontos disponíveis
-   - Para contribuições sindicais, selecione os tipos desejados
-   - O sistema calculará automaticamente os valores
-
-4. **Ajustes Finais**
-   - Adicione reajustes percentuais, se necessário
-   - Verifique o resumo do contracheque
-   - Utilize o botão de impressão para salvar ou compartilhar
+1. **Selecione os Dados Funcionais**: Escolha Cargo, Classe e Referência.
+2. **Configure Adicionais**: Informe Tempo de Serviço, Títulos e Cursos.
+3. **Ajuste Descontos**: Ative planos de saúde, sindicatos e associações conforme necessidade.
+4. **Aplique Reajustes**: Se houver aumento salarial, adicione a porcentagem no campo de reajustes.
+5. **Imprima**: Utilize o botão "Imprimir Folha de Pagamento" para gerar o demonstrativo em PDF ou papel.
 
 ## 🛠️ Tecnologias Utilizadas
 
-- HTML5, CSS3 e JavaScript puro
-- Bootstrap 5 para interface responsiva
-- Bootstrap Icons para ícones
-- JSON para armazenamento de dados
+- **Frontend**: HTML5, CSS3, JavaScript (Vanilla).
+- **UI Framework**: Bootstrap 5 + Bootstrap Icons.
+- **Dados**: JSON para tabelas de vencimentos e IRRF.
 
-## 📱 Compatibilidade
+## � Histórico de Atualizações
 
-- Navegadores modernos (Chrome, Firefox, Edge, Safari)
-- Design responsivo para desktop e dispositivos móveis
-- Funciona offline após o carregamento inicial
-
-## 📊 Estrutura do Projeto
-
-```
-contracheque-main/
-├── index.html      # Página principal
-├── script.js       # Lógica da aplicação
-├── style.css       # Estilos personalizados
-├── vencimentos.json # Tabela de vencimentos
-└── tabela_ir.json  # Tabela de imposto de renda
-```
-
-## 📝 Notas Importantes
-
-- Os cálculos são baseados nas tabelas oficiais
-- Valores sujeitos a alterações conforme legislação
-
-## 📅 Histórico de Atualizações
+### [1.1.0] - 26/01/2026
+#### Adicionado
+- Cálculo detalhado de contribuições sindicais (SINDICONTAS e AUD-TCE).
+- Sistema de reajustes sucessivos dinâmicos.
+- Otimização de layout para impressão (substituição de inputs por texto).
+- Validação visual de limite para ATS (60%).
+- Detalhamento de descontos por beneficiário na Uniodonto.
 
 ### [1.0.0] - 05/12/2024
-#### Adicionado
-- Versão inicial do simulador
-- Cálculo de vencimentos baseado em cargo/classe/referência
-- Cálculo automático de benefícios e descontos
-- Interface responsiva
+- Lançamento inicial.
 
 ---
 <div align="center">

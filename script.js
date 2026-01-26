@@ -38,7 +38,7 @@ let contribSindicalModal;   // Modal para contribuição sindical
 /**
  * Evento que ocorre quando o conteúdo do DOM é totalmente carregado
  */
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     // Inicialização dos modais usando Bootstrap
     limitModal = new bootstrap.Modal(document.getElementById('limitModal'));
     contribSindicalModal = new bootstrap.Modal(document.getElementById('contribSindicalModal'));
@@ -58,9 +58,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Adiciona ouvintes de eventos para inputs e selects
     document.getElementById('adicTempoServico').addEventListener('input', calcularSalario);
     document.getElementById('desconto1').addEventListener('change', calcularSalario);
-    
+
     // Evento específico para contribuição sindical
-    document.getElementById('desconto2').addEventListener('change', function() {
+    document.getElementById('desconto2').addEventListener('change', function () {
         if (this.value === 'sim') {
             contribSindicalModal.show(); // Exibe o modal para selecionar contribuições
         } else {
@@ -86,14 +86,14 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('addReajusteBtn').addEventListener('click', adicionarReajuste);
 
     // Evento para recalcular quando há alteração nos reajustes
-    document.getElementById('reajustesContainer').addEventListener('input', function(event) {
+    document.getElementById('reajustesContainer').addEventListener('input', function (event) {
         if (event.target.classList.contains('reajuste-input')) {
             calcularSalario();
         }
     });
 
     // Evento para imprimir a folha de pagamento
-    document.getElementById('printButton').addEventListener('click', function() {
+    document.getElementById('printButton').addEventListener('click', function () {
         imprimirFolhaPagamento();
     });
 
@@ -104,7 +104,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // Evento para confirmar as contribuições sindicais selecionadas
-    document.getElementById('confirmContribSindical').addEventListener('click', function() {
+    document.getElementById('confirmContribSindical').addEventListener('click', function () {
         contribSindicalTipos = [];
         const contribs = document.querySelectorAll('input[name="contribSindical"]:checked');
         contribs.forEach(contrib => {
@@ -165,7 +165,7 @@ function inicializarComboboxes() {
     }
 
     // Evento para preencher as classes quando um cargo é selecionado
-    cargoSelect.addEventListener('change', function() {
+    cargoSelect.addEventListener('change', function () {
         classeSelect.disabled = false;
         classeSelect.length = 1;
         referenciaSelect.disabled = true;
@@ -178,7 +178,7 @@ function inicializarComboboxes() {
     });
 
     // Evento para preencher as referências quando uma classe é selecionada
-    classeSelect.addEventListener('change', function() {
+    classeSelect.addEventListener('change', function () {
         referenciaSelect.disabled = false;
         referenciaSelect.length = 1;
         let referencias = vencimentosData[cargoSelect.value][this.value];
@@ -189,7 +189,7 @@ function inicializarComboboxes() {
     });
 
     // Evento para recalcular o salário quando uma referência é selecionada
-    referenciaSelect.addEventListener('change', function() {
+    referenciaSelect.addEventListener('change', function () {
         calcularSalario();
     });
 }
@@ -326,14 +326,8 @@ function calcularSalario() {
         P307 = funcaoGratificadaSelect.value === 'gerente' ? 0.90 * referenciaP307 : 1.00 * referenciaP307;
     }
 
-    // Cálculo do adicional de tempo de serviço total
-    let adicTempoServicoTotal = adicTempoServicoPercentual * (vencimentoBase + gratNivelSuperior + adicQualificacaoTitulos + P307);
-    document.getElementById('valorP031').textContent = formatarComoMoeda(adicTempoServicoTotal);
-
-    // Cálculo para base de previdência
-    let adicTempoServicoParaBasePrevidencia = adicTempoServicoPercentual * (vencimentoBase + gratNivelSuperior + adicQualificacaoTitulos);
-
     // Cálculo do abono produtividade
+    // IMPORTANTE: Calculado ANTES do ATS pois compõe a base do ATS
     let apcPercent = parseFloat(apcPercentInput.value.replace(',', '.'));
     if (isNaN(apcPercent) || apcPercent < 0) {
         apcPercent = 0;
@@ -347,8 +341,15 @@ function calcularSalario() {
     const abonoProdutiva = abonoBase * (apcPercent / 100);
     document.getElementById('valorP331').textContent = formatarComoMoeda(abonoProdutiva);
 
+    // Cálculo do adicional de tempo de serviço total
+    // Base: Vencimento + Grat. Nível Superior + Titulos + Função Gratificada + Abono
+    let adicTempoServicoTotal = adicTempoServicoPercentual * (vencimentoBase + gratNivelSuperior + adicQualificacaoTitulos + P307 + abonoProdutiva);
+    document.getElementById('valorP031').textContent = formatarComoMoeda(adicTempoServicoTotal);
+
     // Cálculo da base para previdência
-    const basePrevidencia = vencimentoBase + gratNivelSuperior + adicQualificacaoTitulos + adicTempoServicoParaBasePrevidencia;
+    // Base: Remuneração Total - Cursos (P316)
+    // Coincide com: Vencimento + Grat. NS + Titulos + ATS Total + Abono + P307
+    const basePrevidencia = vencimentoBase + gratNivelSuperior + adicQualificacaoTitulos + adicTempoServicoTotal + abonoProdutiva + P307;
     const finanpreve = 0.14 * basePrevidencia;
 
     // Cálculo da base de IR
@@ -382,7 +383,7 @@ function calcularSalario() {
         { rubrica: 'D031', descricao: `IMPOSTO DE RENDA (${aliquotaPercentual}%)`, valor: impostoDeRenda },
         { rubrica: 'R101', descricao: 'BASE I.R.', valor: baseIR },
         { rubrica: 'R102', descricao: 'BASE PREVIDÊNCIA', valor: basePrevidencia },
-        { rubrica: 'D026', descricao: 'FINANPREV - LEI COMP Nº112 12/16 (14%)', valor: finanpreve },
+        { rubrica: 'D025', descricao: 'FINANPREV CONTRIBUICAO (14%)', valor: finanpreve },
         { rubrica: 'R103', descricao: 'REMUNERAÇÃO', valor: vencimentoBase + gratNivelSuperior + adicTempoServicoTotal + adicQualificacaoTitulos + adicQualificacaoCursos + abonoProdutiva + P307 + p025 }
     ];
 
@@ -445,7 +446,7 @@ function calcularSalario() {
     // Adiciona mensalidade ASTCEMP, se selecionado
     if (desconto3) {
         valores.push(
-            { rubrica: 'D019', descricao: 'ASTCEMP-MENSALIDADE', valor: 77.13 }
+            { rubrica: 'D019', descricao: 'ASTCEMP-MENSALIDADE', valor: 81.37 }
         );
     }
 
@@ -453,7 +454,7 @@ function calcularSalario() {
     if (desconto4) {
         const beneficiariosInput = document.getElementById('numeroBeneficiarios');
         const numeroBeneficiarios = parseInt(beneficiariosInput.value) || 0;
-        const valorD042 = 33.06 * numeroBeneficiarios;
+        const valorD042 = 35.38 * numeroBeneficiarios;
         document.getElementById('valorD042').textContent = formatarComoMoeda(valorD042);
         valores.push({
             rubrica: 'D042',
@@ -474,7 +475,7 @@ function calcularSalario() {
  */
 function atualizarTabela(valores) {
     const salaryTable = document.getElementById('salaryTable').getElementsByTagName('tbody')[0];
-    
+
     // Remove linhas adicionais existentes, mantendo apenas as iniciais
     while (salaryTable.rows.length > 5) {
         salaryTable.deleteRow(5);
@@ -589,7 +590,7 @@ function adicionarReajuste() {
     removeBtn.innerHTML = '<i class="bi bi-dash"></i>';
 
     // Evento para remover o reajuste
-    removeBtn.addEventListener('click', function() {
+    removeBtn.addEventListener('click', function () {
         reajustesContainer.removeChild(div);
         recalcularNumeroReajustes();
         calcularSalario();
@@ -715,7 +716,7 @@ function removerRubrica(rubrica) {
 function getRubricaIcon(rubrica) {
     const proventos = ['P001', 'P002', 'P307', 'P031', 'P025', 'P316', 'P317', 'P331', 'R101', 'R102', 'R103'];
     const descontos = ['D026', 'D031', 'D042', 'D055', 'D070', 'D303', 'D351', 'D019'];
-    
+
     if (proventos.includes(rubrica)) {
         return '<i class="bi bi-cash-stack"></i>';
     } else if (descontos.includes(rubrica)) {
