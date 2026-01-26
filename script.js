@@ -32,17 +32,20 @@ const cargosElegiveisGratNivelSuperior = [
 
 // Estado para controle de exibição de modais
 let modalShown = false;
-let limitModal;             // Modal para limite de adicional de tempo de serviço
-let contribSindicalModal;   // Modal para contribuição sindical
+
+// Funções auxiliares para Modais (Substituindo Bootstrap)
+function showModal(id) {
+    document.getElementById(id).classList.remove('hidden');
+}
+
+function hideModal(id) {
+    document.getElementById(id).classList.add('hidden');
+}
 
 /**
  * Evento que ocorre quando o conteúdo do DOM é totalmente carregado
  */
 document.addEventListener('DOMContentLoaded', function () {
-    // Inicialização dos modais usando Bootstrap
-    limitModal = new bootstrap.Modal(document.getElementById('limitModal'));
-    contribSindicalModal = new bootstrap.Modal(document.getElementById('contribSindicalModal'));
-
     // Carregamento dos arquivos JSON necessários
     Promise.all([
         fetch('vencimentos.json').then(response => response.json()),
@@ -53,16 +56,20 @@ document.addEventListener('DOMContentLoaded', function () {
         deducaoPorDependente = irData.deducao_por_dependente;
         inicializarComboboxes(); // Preenche os comboboxes de cargo, classe e referência
         calcularSalario();       // Calcula o salário inicial
+
+        // Populate hidden logic fields if necessary or unsure
     });
 
     // Adiciona ouvintes de eventos para inputs e selects
-    document.getElementById('adicTempoServico').addEventListener('input', calcularSalario);
+    const adicTempoServicoInput = document.getElementById('adicTempoServico');
+    if (adicTempoServicoInput) adicTempoServicoInput.addEventListener('input', calcularSalario);
+
     document.getElementById('desconto1').addEventListener('change', calcularSalario);
 
     // Evento específico para contribuição sindical
     document.getElementById('desconto2').addEventListener('change', function () {
-        if (this.value === 'sim') {
-            contribSindicalModal.show(); // Exibe o modal para selecionar contribuições
+        if (this.checked) {
+            showModal('contribSindicalModal'); // Exibe o modal para selecionar contribuições
         } else {
             removerRubrica('D303');
             removerRubrica('D351');
@@ -73,79 +80,92 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Outros ouvintes de eventos
     document.getElementById('desconto3').addEventListener('change', calcularSalario);
-    document.getElementById('desconto4').addEventListener('change', toggleBeneficiarios);
+    // document.getElementById('desconto4').addEventListener('change', toggleBeneficiarios); // Removed as it's now a counter
+    document.getElementById('numeroBeneficiarios').addEventListener('input', calcularSalario); // Counter listener
+
     document.getElementById('titulos').addEventListener('change', calcularSalario);
     document.getElementById('cursos').addEventListener('change', calcularSalario);
-    document.getElementById('apcPercent').addEventListener('input', calcularSalario);
+
+    const apcPercentInput = document.getElementById('apcPercent');
+    if (apcPercentInput) apcPercentInput.addEventListener('input', calcularSalario);
+
     document.getElementById('funcaoGratificada').addEventListener('change', calcularSalario);
     document.getElementById('ferias').addEventListener('change', calcularSalario);
     document.getElementById('abonoPermanencia').addEventListener('change', calcularSalario);
+
+    // Add listeners for number changes if the +/- buttons don't fire events directly, 
+    // but the HTML onclick dispatches input events, so this should be fine.
     document.getElementById('numeroDependentes').addEventListener('input', calcularSalario);
 
-    // Evento para adicionar reajustes
-    document.getElementById('addReajusteBtn').addEventListener('click', adicionarReajuste);
+    // Reajustes logic (preserved if hidden div exists)
+    const addReajusteBtn = document.getElementById('addReajusteBtn');
+    if (addReajusteBtn) addReajusteBtn.addEventListener('click', adicionarReajuste);
 
-    // Evento para recalcular quando há alteração nos reajustes
-    document.getElementById('reajustesContainer').addEventListener('input', function (event) {
-        if (event.target.classList.contains('reajuste-input')) {
-            calcularSalario();
-        }
-    });
+    const reajustesContainer = document.getElementById('reajustesContainer');
+    if (reajustesContainer) {
+        reajustesContainer.addEventListener('input', function (event) {
+            if (event.target.classList.contains('reajuste-input')) {
+                calcularSalario();
+            }
+        });
+    }
 
     // Evento para imprimir a folha de pagamento
-    document.getElementById('printButton').addEventListener('click', function () {
-        imprimirFolhaPagamento();
-    });
-
-    // Evento para resetar as opções no modal de contribuição sindical ao abrir
-    document.getElementById('contribSindicalModal').addEventListener('shown.bs.modal', function () {
-        const contribs = document.querySelectorAll('input[name="contribSindical"]');
-        contribs.forEach(contrib => contrib.checked = false);
-    });
+    const printButton = document.getElementById('printButton');
+    if (printButton) {
+        printButton.addEventListener('click', function () {
+            imprimirFolhaPagamento();
+        });
+    }
 
     // Evento para confirmar as contribuições sindicais selecionadas
-    document.getElementById('confirmContribSindical').addEventListener('click', function () {
-        contribSindicalTipos = [];
-        const contribs = document.querySelectorAll('input[name="contribSindical"]:checked');
-        contribs.forEach(contrib => {
-            contribSindicalTipos.push(contrib.value);
-        });
+    const confirmBtn = document.getElementById('confirmContribSindical');
+    if (confirmBtn) {
+        confirmBtn.addEventListener('click', function () {
+            contribSindicalTipos = [];
+            const contribs = document.querySelectorAll('input[name="contribSindical"]:checked');
+            contribs.forEach(contrib => {
+                contribSindicalTipos.push(contrib.value);
+            });
 
-        // Se nenhuma contribuição for selecionada, desmarca o desconto
-        if (contribSindicalTipos.length === 0) {
-            document.getElementById('desconto2').value = 'nao';
-            removerRubrica('D303');
-            removerRubrica('D351');
+            // Se nenhuma contribuição for selecionada, desmarca o desconto
+            if (contribSindicalTipos.length === 0) {
+                document.getElementById('desconto2').checked = false;
+                removerRubrica('D303');
+                removerRubrica('D351');
+                calcularSalario();
+                hideModal('contribSindicalModal');
+                return;
+            }
+
+            // Adiciona as rubricas correspondentes às contribuições selecionadas
+            if (contribSindicalTipos.includes('SINDICONTAS-PA')) {
+                adicionarRubrica({
+                    rubrica: 'D303',
+                    descricao: 'SINDICONTAS-PA CONTRIBUIÇÃO',
+                    valor: 40.00
+                });
+            }
+
+            if (contribSindicalTipos.includes('AUD-TCE/PA')) {
+                const vencimentoBaseElement = document.getElementById('vencimentoBase');
+                const gratNivelSuperiorElement = document.getElementById('gratNivelSuperior');
+
+                const vencimentoBase = vencimentoBaseElement ? parseFloat(vencimentoBaseElement.textContent.replace(',', '.').replace('R$', '').replace(/\s/g, '')) || 0 : 0;
+                const gratNivelSuperior = gratNivelSuperiorElement ? parseFloat(gratNivelSuperiorElement.textContent.replace(',', '.').replace('R$', '').replace(/\s/g, '')) || 0 : 0;
+
+                const valorD351 = 0.008 * (vencimentoBase + gratNivelSuperior);
+                adicionarRubrica({
+                    rubrica: 'D351',
+                    descricao: 'AUD-TCE/PA',
+                    valor: valorD351
+                });
+            }
+
             calcularSalario();
-            return;
-        }
-
-        // Adiciona as rubricas correspondentes às contribuições selecionadas
-        if (contribSindicalTipos.includes('SINDICONTAS-PA')) {
-            adicionarRubrica({
-                rubrica: 'D303',
-                descricao: 'SINDICONTAS-PA CONTRIBUIÇÃO',
-                valor: 40.00
-            });
-        }
-
-        if (contribSindicalTipos.includes('AUD-TCE/PA')) {
-            const vencimentoBase = parseFloat(document.getElementById('vencimentoBase').textContent.replace(',', '.').replace('R$', '')) || 0;
-            const gratNivelSuperior = parseFloat(document.getElementById('gratNivelSuperior').textContent.replace(',', '.').replace('R$', '')) || 0;
-            const valorD351 = 0.008 * (vencimentoBase + gratNivelSuperior);
-            adicionarRubrica({
-                rubrica: 'D351',
-                descricao: 'AUD-TCE/PA',
-                valor: valorD351
-            });
-        }
-
-        calcularSalario();
-    });
-
-    // Eventos para substituir inputs por textos durante a impressão
-    window.addEventListener('beforeprint', substituirInputsPorTextos);
-    window.addEventListener('afterprint', restaurarInputs);
+            hideModal('contribSindicalModal');
+        });
+    }
 });
 
 /**
@@ -170,9 +190,12 @@ function inicializarComboboxes() {
         classeSelect.length = 1;
         referenciaSelect.disabled = true;
         referenciaSelect.length = 1;
+
         let classes = vencimentosData[this.value];
-        for (let classe in classes) {
-            classeSelect.add(new Option(classe, classe));
+        if (classes) {
+            for (let classe in classes) {
+                classeSelect.add(new Option(classe, classe));
+            }
         }
         calcularSalario();
     });
@@ -181,9 +204,13 @@ function inicializarComboboxes() {
     classeSelect.addEventListener('change', function () {
         referenciaSelect.disabled = false;
         referenciaSelect.length = 1;
-        let referencias = vencimentosData[cargoSelect.value][this.value];
-        for (let referencia in referencias) {
-            referenciaSelect.add(new Option(referencia, referencia));
+
+        // Check safety
+        if (vencimentosData[cargoSelect.value] && vencimentosData[cargoSelect.value][this.value]) {
+            let referencias = vencimentosData[cargoSelect.value][this.value];
+            for (let referencia in referencias) {
+                referenciaSelect.add(new Option(referencia, referencia));
+            }
         }
         calcularSalario();
     });
@@ -213,19 +240,10 @@ function aplicarReajustes(valorOriginal) {
 
 /**
  * Exibe ou oculta a linha de beneficiários com base na seleção
+ * REMOVED OR DEPRECATED: Since visual input is always there now
  */
 function toggleBeneficiarios() {
-    const desconto4Select = document.getElementById('desconto4');
-    const rowD042 = document.getElementById('rowD042');
-
-    if (desconto4Select.value === 'sim') {
-        rowD042.style.display = '';
-        const inputBeneficiarios = document.getElementById('numeroBeneficiarios');
-        inputBeneficiarios.addEventListener('input', calcularSalario);
-    } else {
-        rowD042.style.display = 'none';
-    }
-    calcularSalario();
+    // Deprecated in new UI logic, kept empty if referenced or remove safely
 }
 
 // Array para armazenar os valores das rubricas
@@ -247,17 +265,20 @@ function calcularSalario() {
     const referenciaSelect = document.getElementById('referencia');
     const adicTempoServicoInput = document.getElementById('adicTempoServico');
     const titulosSelect = document.getElementById('titulos');
-    const cursosSelect = document.getElementById('cursos');
+    const cursosSelect = document.getElementById('cursos'); // Now a checkbox
     const apcPercentInput = document.getElementById('apcPercent');
     const funcaoGratificadaSelect = document.getElementById('funcaoGratificada');
-    const feriasSelect = document.getElementById('ferias');
-    const abonoPermanenciaSelect = document.getElementById('abonoPermanencia');
+    const feriasSelect = document.getElementById('ferias'); // Now a checkbox
+    const abonoPermanenciaSelect = document.getElementById('abonoPermanencia'); // Now a checkbox
     const numeroDependentesInput = document.getElementById('numeroDependentes');
-    const desconto1 = document.getElementById('desconto1').value === 'sim';
-    const desconto2 = document.getElementById('desconto2').value === 'sim';
-    const desconto3 = document.getElementById('desconto3').value === 'sim';
-    const desconto4Select = document.getElementById('desconto4');
-    const desconto4 = desconto4Select.value === 'sim';
+
+    // Safety checks
+    if (!cargoSelect || !classeSelect || !referenciaSelect) return;
+
+    const desconto1 = document.getElementById('desconto1').checked; // Checkbox
+    const desconto2 = document.getElementById('desconto2').checked; // Checkbox
+    const desconto3 = document.getElementById('desconto3').checked; // Checkbox
+    // Desconto 4 (Beneficiarios) logic is now handled by checking if count > 0
 
     // Cálculo do adicional de tempo de serviço
     let adicTempoServicoPercentual = parseFloat(adicTempoServicoInput.value) / 100;
@@ -266,12 +287,13 @@ function calcularSalario() {
     if (adicTempoServicoPercentual > 0.60) {
         adicTempoServicoPercentual = 0.60;
         adicTempoServicoInput.value = 60;
+        document.getElementById('atsDisplay').innerText = "60%"; // Update display if logic clamps it
     }
 
     // Exibe o modal se o limite for atingido
     if (adicTempoServicoPercentual === 0.60 && !modalShown) {
         modalShown = true;
-        limitModal.show();
+        showModal('limitModal');
     } else if (adicTempoServicoPercentual < 0.60) {
         modalShown = false;
     }
@@ -280,17 +302,22 @@ function calcularSalario() {
 
     // Obtém o vencimento base com base nas seleções
     if (cargoSelect.value && classeSelect.value && referenciaSelect.value) {
-        vencimentoOriginal = parseFloat(vencimentosData[cargoSelect.value][classeSelect.value][referenciaSelect.value]);
+        if (vencimentosData[cargoSelect.value] && vencimentosData[cargoSelect.value][classeSelect.value]) {
+            vencimentoOriginal = parseFloat(vencimentosData[cargoSelect.value][classeSelect.value][referenciaSelect.value]);
+        }
     }
 
     // Aplica reajustes ao vencimento original
     let vencimentoReajustado = aplicarReajustes(vencimentoOriginal);
     let vencimentoBase = vencimentoReajustado;
-    document.getElementById('vencimentoBase').textContent = formatarComoMoeda(vencimentoBase);
+
+    // Update hidden fields for logic consistency if needed
+    const vbSpan = document.getElementById('vencimentoBase');
+    if (vbSpan) vbSpan.textContent = formatarComoMoeda(vencimentoBase);
 
     // Cálculo de adicionais por cursos
     let adicQualificacaoCursos = 0;
-    if (cursosSelect.value === 'sim') {
+    if (cursosSelect.checked) {
         adicQualificacaoCursos = 0.10 * vencimentoBase;
     }
 
@@ -316,35 +343,42 @@ function calcularSalario() {
     if (cargosElegiveisGratNivelSuperior.includes(cargoSelect.value)) {
         gratNivelSuperior = 0.80 * vencimentoBase;
     }
-    document.getElementById('gratNivelSuperior').textContent = formatarComoMoeda(gratNivelSuperior);
+
+    const gnsSpan = document.getElementById('gratNivelSuperior');
+    if (gnsSpan) gnsSpan.textContent = formatarComoMoeda(gratNivelSuperior);
 
     // Cálculo da função gratificada (gerente ou coordenador)
     let P307 = 0;
     if (funcaoGratificadaSelect.value === 'gerente' || funcaoGratificadaSelect.value === 'coordenador') {
-        const referenciaP307Original = vencimentosData["Assessor_Tecnico_de_Controle_Externo_Auditor_de_Controle_Externo"]["A"]["1"];
+        const referenciaP307Original = vencimentosData["Assessor_Tecnico_de_Controle_Externo_Auditor_de_Controle_Externo"] ? vencimentosData["Assessor_Tecnico_de_Controle_Externo_Auditor_de_Controle_Externo"]["A"]["1"] : 0;
         const referenciaP307 = aplicarReajustes(referenciaP307Original);
         P307 = funcaoGratificadaSelect.value === 'gerente' ? 0.90 * referenciaP307 : 1.00 * referenciaP307;
     }
 
     // Cálculo do abono produtividade
     // IMPORTANTE: Calculado ANTES do ATS pois compõe a base do ATS
-    let apcPercent = parseFloat(apcPercentInput.value.replace(',', '.'));
-    if (isNaN(apcPercent) || apcPercent < 0) {
-        apcPercent = 0;
-        apcPercentInput.value = 0;
-    } else if (apcPercent > 100) {
-        apcPercent = 100;
-        apcPercentInput.value = 100;
+    let apcPercent = 100;
+    if (apcPercentInput) {
+        apcPercent = parseFloat(apcPercentInput.value.replace(',', '.'));
+        if (isNaN(apcPercent) || apcPercent < 0) {
+            apcPercent = 0;
+            apcPercentInput.value = 0;
+        } else if (apcPercent > 100) {
+            apcPercent = 100;
+            apcPercentInput.value = 100;
+        }
     }
 
     const abonoBase = 0.80 * vencimentoBase;
     const abonoProdutiva = abonoBase * (apcPercent / 100);
-    document.getElementById('valorP331').textContent = formatarComoMoeda(abonoProdutiva);
+    const vp331 = document.getElementById('valorP331');
+    if (vp331) vp331.textContent = formatarComoMoeda(abonoProdutiva);
 
     // Cálculo do adicional de tempo de serviço total
     // Base: Vencimento + Grat. Nível Superior + Titulos + Função Gratificada + Abono
     let adicTempoServicoTotal = adicTempoServicoPercentual * (vencimentoBase + gratNivelSuperior + adicQualificacaoTitulos + P307 + abonoProdutiva);
-    document.getElementById('valorP031').textContent = formatarComoMoeda(adicTempoServicoTotal);
+    const vp031 = document.getElementById('valorP031');
+    if (vp031) vp031.textContent = formatarComoMoeda(adicTempoServicoTotal);
 
     // Cálculo da base para previdência
     // Base: Remuneração Total - Cursos (P316)
@@ -356,7 +390,7 @@ function calcularSalario() {
     let baseIR = vencimentoBase + gratNivelSuperior + adicTempoServicoTotal + adicQualificacaoTitulos + adicQualificacaoCursos + abonoProdutiva + P307 - finanpreve;
 
     // Dedução por dependentes
-    const numeroDependentes = parseInt(numeroDependentesInput.value);
+    const numeroDependentes = parseInt(numeroDependentesInput.value) || 0;
     const deducaoDependentes = deducaoPorDependente * numeroDependentes;
     baseIR -= deducaoDependentes;
 
@@ -368,7 +402,7 @@ function calcularSalario() {
     let aliquotaD055Percentual = '0,0';
 
     // Cálculo adicional para férias, se aplicável
-    if (feriasSelect.value === 'sim') {
+    if (feriasSelect.checked) {
         p025 = (vencimentoBase + gratNivelSuperior + adicTempoServicoTotal + adicQualificacaoCursos + adicQualificacaoTitulos + abonoProdutiva + P307) / 3;
         let baseD055 = p025 - (deducaoPorDependente * numeroDependentes);
         let { impostoDeRenda: irD055, aliquota: aliD055 } = calcularImpostoDeRenda(baseD055);
@@ -378,17 +412,24 @@ function calcularSalario() {
 
     let aliquotaPercentual = (aliquota * 100).toFixed(1).replace('.', ',');
 
-    // Atualiza o array de valores com os cálculos realizados
+    // Atualiza o array de valores
     valores = [
         { rubrica: 'D031', descricao: `IMPOSTO DE RENDA (${aliquotaPercentual}%)`, valor: impostoDeRenda },
         { rubrica: 'R101', descricao: 'BASE I.R.', valor: baseIR },
         { rubrica: 'R102', descricao: 'BASE PREVIDÊNCIA', valor: basePrevidencia },
         { rubrica: 'D025', descricao: 'FINANPREV CONTRIBUICAO (14%)', valor: finanpreve },
+        // R103 Remuneracao Bruta
         { rubrica: 'R103', descricao: 'REMUNERAÇÃO', valor: vencimentoBase + gratNivelSuperior + adicTempoServicoTotal + adicQualificacaoTitulos + adicQualificacaoCursos + abonoProdutiva + P307 + p025 }
     ];
 
+    // Rubricas de Proventos
+    if (vencimentoBase > 0) valores.push({ rubrica: 'P001', descricao: 'VENCIMENTO', valor: vencimentoBase });
+    if (gratNivelSuperior > 0) valores.push({ rubrica: 'P002', descricao: 'GRAT. NÍVEL SUPERIOR', valor: gratNivelSuperior });
+    if (adicTempoServicoTotal > 0) valores.push({ rubrica: 'P031', descricao: `ADIC. TEMPO SERVIÇO (${(adicTempoServicoPercentual * 100).toFixed(0)}%)`, valor: adicTempoServicoTotal });
+    if (abonoProdutiva > 0) valores.push({ rubrica: 'P331', descricao: `ABONO PRODUTIVIDADE COLETIVA (${apcPercent}%)`, valor: abonoProdutiva });
+
     // Adiciona linhas adicionais se o usuário estiver em férias
-    if (feriasSelect.value === 'sim') {
+    if (feriasSelect.checked) {
         valores.push(
             { rubrica: 'P025', descricao: '1/3 FÉRIAS (30 DIAS)', valor: p025 },
             { rubrica: 'D055', descricao: `IRRF - 1/3 FÉRIAS (30 DIAS) (${aliquotaD055Percentual}%)`, valor: d055 }
@@ -396,7 +437,7 @@ function calcularSalario() {
     }
 
     // Adiciona adicional por cursos, se selecionado
-    if (cursosSelect.value === 'sim') {
+    if (cursosSelect.checked) {
         valores.push(
             { rubrica: 'P316', descricao: 'ADICIONAL QUALIFIC./CURSOS', valor: adicQualificacaoCursos }
         );
@@ -450,19 +491,23 @@ function calcularSalario() {
         );
     }
 
-    // Adiciona desconto por beneficiários, se aplicável
-    if (desconto4) {
-        const beneficiariosInput = document.getElementById('numeroBeneficiarios');
-        const numeroBeneficiarios = parseInt(beneficiariosInput.value) || 0;
+    // Adiciona desconto por beneficiários, se aplicável logic: count > 0
+    const beneficiariosInput = document.getElementById('numeroBeneficiarios');
+    let numeroBeneficiarios = (beneficiariosInput) ? parseInt(beneficiariosInput.value) || 0 : 0;
+
+    if (numeroBeneficiarios > 0) {
         const valorD042 = 35.38 * numeroBeneficiarios;
-        document.getElementById('valorD042').textContent = formatarComoMoeda(valorD042);
+        const vd042 = document.getElementById('valorD042');
+        if (vd042) vd042.textContent = formatarComoMoeda(valorD042);
+
         valores.push({
             rubrica: 'D042',
             descricao: `ASTCEMP-UNIODONTO | BENEFICIÁRIOS (${numeroBeneficiarios})`,
             valor: valorD042
         });
     } else {
-        document.getElementById('valorD042').textContent = '0,00';
+        const vd042 = document.getElementById('valorD042');
+        if (vd042) vd042.textContent = '0,00';
     }
 
     // Atualiza a tabela com os valores calculados
@@ -474,12 +519,11 @@ function calcularSalario() {
  * @param {Array} valores - Array de objetos contendo rubrica, descrição e valor
  */
 function atualizarTabela(valores) {
-    const salaryTable = document.getElementById('salaryTable').getElementsByTagName('tbody')[0];
+    const tableBody = document.querySelector('#salaryTable tbody');
+    if (!tableBody) return;
 
-    // Remove linhas adicionais existentes, mantendo apenas as iniciais
-    while (salaryTable.rows.length > 5) {
-        salaryTable.deleteRow(5);
-    }
+    // Clear existing rows
+    tableBody.innerHTML = '';
 
     // Define a ordem das rubricas para exibição
     const ordemRubricas = [
@@ -489,45 +533,74 @@ function atualizarTabela(valores) {
     ];
 
     // Ordena os valores de acordo com a ordem definida
-    valores.sort((a, b) => ordemRubricas.indexOf(a.rubrica) - ordemRubricas.indexOf(b.rubrica));
+    // Filter out Info rows (Rx) except if we want to show them? Usually R rows are Bases/Totals, not line items in simple view.
+    // The previous app showed them.
+    // However, the NEW design usually just lists Earnings and Deductions line items, then Totals at bottom.
+    // Let's filter Rubricas for P (Proventos) and D (Descontos) for the table rows.
+
+    // Sort
+    valores.sort((a, b) => {
+        let idxA = ordemRubricas.indexOf(a.rubrica);
+        let idxB = ordemRubricas.indexOf(b.rubrica);
+        if (idxA === -1) idxA = 999;
+        if (idxB === -1) idxB = 999;
+        return idxA - idxB;
+    });
+
+    let totalProventos = 0;
+    let totalDescontos = 0;
 
     // Insere cada valor na tabela
     valores.forEach(item => {
-        if (item.rubrica !== 'D042') { // Evita duplicação da rubrica D042
-            const row = salaryTable.insertRow();
-            const cellRubrica = row.insertCell(0);
-            const cellDescricao = row.insertCell(1);
-            const cellValor = row.insertCell(2);
-            cellRubrica.textContent = item.rubrica;
-            cellDescricao.innerHTML = `${getRubricaIcon(item.rubrica)} ${item.descricao}`;
-            cellValor.textContent = formatarComoMoeda(item.valor);
+        // Skip Totals/Base rows for the main list if desired, but old app showed them.
+        // Usually R rows are hidden except maybe R103/R104/R105 logic.
+        // Let's only show P and D rubrics in the list.
+        if (item.rubrica.startsWith('P') || item.rubrica.startsWith('D')) {
+            const row = document.createElement('tr');
+            row.className = "hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors";
+
+            // Extract Ref from description if present (e.g. "(14%)")
+            let desc = item.descricao;
+            let ref = "-";
+            const match = desc.match(/\((.*?)\)/);
+            if (match) {
+                ref = match[1];
+                desc = desc.replace(/\(.*\)/, '').trim();
+            }
+
+            // Determine columns
+            const isProvento = item.rubrica.startsWith('P');
+            const isDesconto = item.rubrica.startsWith('D');
+
+            const valorFmt = formatarComoMoeda(item.valor);
+
+            if (isProvento) totalProventos += item.valor;
+            if (isDesconto) totalDescontos += item.valor;
+
+            row.innerHTML = `
+                <td class="px-8 py-3 text-center text-slate-400">${item.rubrica}</td>
+                <td class="px-4 py-3 font-medium text-slate-900 dark:text-slate-100">${desc}</td>
+                <td class="px-4 py-3 text-center text-slate-500">${ref}</td>
+                <td class="px-8 py-3 text-right font-medium ${isProvento ? 'text-slate-700 dark:text-slate-200' : 'text-slate-400'}">${isProvento ? valorFmt : '-'}</td>
+                <td class="px-8 py-3 text-right font-medium ${isDesconto ? 'text-rose-600/90 dark:text-rose-400' : 'text-slate-400'}">${isDesconto ? valorFmt : '-'}</td>
+            `;
+
+            tableBody.appendChild(row);
         }
     });
 
-    // Cálculo do total de descontos
-    const totalDescontos = valores.filter(item => item.rubrica.startsWith('D')).reduce((acc, item) => acc + item.valor, 0);
-    const remuneracao = valores.find(item => item.rubrica === 'R103').valor;
+    // Calculate Net
+    const remuneracao = valores.find(item => item.rubrica === 'R103')?.valor || totalProventos;
     const liquidoReceber = remuneracao - totalDescontos;
 
-    // Adiciona a linha de total de descontos
-    const rowTotalDescontos = salaryTable.insertRow();
-    rowTotalDescontos.classList.add('total-row');
-    const cellRubricaDescontos = rowTotalDescontos.insertCell(0);
-    const cellDescricaoDescontos = rowTotalDescontos.insertCell(1);
-    const cellValorDescontos = rowTotalDescontos.insertCell(2);
-    cellRubricaDescontos.textContent = 'R104';
-    cellDescricaoDescontos.innerHTML = `<i class="bi bi-wallet2"></i> TOTAL DESCONTOS`;
-    cellValorDescontos.textContent = formatarComoMoeda(totalDescontos);
+    // Update Totals Footer
+    const elTotalProventos = document.querySelector('.total-proventos');
+    const elTotalDescontos = document.querySelector('.total-descontos');
+    const elLiquido = document.querySelector('.liquido-receber');
 
-    // Adiciona a linha de líquido a receber
-    const rowLiquidoReceber = salaryTable.insertRow();
-    rowLiquidoReceber.classList.add('total-row');
-    const cellRubricaLiquido = rowLiquidoReceber.insertCell(0);
-    const cellDescricaoLiquido = rowLiquidoReceber.insertCell(1);
-    const cellValorLiquido = rowLiquidoReceber.insertCell(2);
-    cellRubricaLiquido.textContent = 'R105';
-    cellDescricaoLiquido.innerHTML = `<i class="bi bi-cash-stack"></i> LÍQUIDO A RECEBER`;
-    cellValorLiquido.textContent = formatarComoMoeda(liquidoReceber);
+    if (elTotalProventos) elTotalProventos.textContent = formatarComoMoeda(remuneracao); // Using Remuneracao R103 logic which matches sum of P usually
+    if (elTotalDescontos) elTotalDescontos.textContent = formatarComoMoeda(totalDescontos);
+    if (elLiquido) elLiquido.textContent = formatarComoMoeda(liquidoReceber);
 }
 
 /**
@@ -628,63 +701,6 @@ function recalcularNumeroReajustes() {
 }
 
 /**
- * Substitui inputs por textos durante a impressão para melhor formatação
- */
-function substituirInputsPorTextos() {
-    const p031Input = document.getElementById('adicTempoServico');
-    const p331Input = document.getElementById('apcPercent');
-    const beneficiariosInput = document.getElementById('numeroBeneficiarios');
-
-    if (p031Input && p331Input) {
-        const p031Cell = p031Input.parentElement;
-        const p331Cell = p331Input.parentElement;
-
-        // Armazena o conteúdo original para restaurar após a impressão
-        p031Cell.dataset.originalContent = p031Cell.innerHTML;
-        p331Cell.dataset.originalContent = p331Cell.innerHTML;
-
-        const p031Value = p031Input.value;
-        const p331Value = p331Input.value;
-
-        // Substitui os inputs por textos estáticos
-        p031Cell.innerHTML = `<i class="bi bi-cash-stack"></i> ADIC. TEMPO SERVIÇO (${p031Value}%)`;
-        p331Cell.innerHTML = `<i class="bi bi-cash-stack"></i> ABONO PRODUTIVIDADE COLETIVA (${p331Value}%)`;
-    }
-
-    if (beneficiariosInput) {
-        const beneficiariosCell = beneficiariosInput.parentElement;
-        beneficiariosCell.dataset.originalContent = beneficiariosCell.innerHTML;
-        const beneficiariosValue = beneficiariosInput.value;
-        beneficiariosCell.innerHTML = `<i class="bi bi-wallet2"></i> ASTCEMP-UNIODONTO | BENEFICIÁRIOS (${beneficiariosValue})`;
-    }
-}
-
-/**
- * Restaura os inputs após a impressão
- */
-function restaurarInputs() {
-    const p031Cell = document.getElementById('valorP031').parentElement.previousElementSibling;
-    const p331Cell = document.getElementById('valorP331').parentElement.previousElementSibling;
-    const beneficiariosCell = document.getElementById('valorD042').parentElement.previousElementSibling;
-
-    // Restaura o conteúdo original armazenado
-    if (p031Cell.dataset.originalContent) {
-        p031Cell.innerHTML = p031Cell.dataset.originalContent;
-        delete p031Cell.dataset.originalContent;
-    }
-
-    if (p331Cell.dataset.originalContent) {
-        p331Cell.innerHTML = p331Cell.dataset.originalContent;
-        delete p331Cell.dataset.originalContent;
-    }
-
-    if (beneficiariosCell && beneficiariosCell.dataset.originalContent) {
-        beneficiariosCell.innerHTML = beneficiariosCell.dataset.originalContent;
-        delete beneficiariosCell.dataset.originalContent;
-    }
-}
-
-/**
  * Função para imprimir a folha de pagamento
  */
 function imprimirFolhaPagamento() {
@@ -706,22 +722,4 @@ function adicionarRubrica(novaRubrica) {
  */
 function removerRubrica(rubrica) {
     valores = valores.filter(item => item.rubrica !== rubrica);
-}
-
-/**
- * Retorna o ícone correspondente à rubrica
- * @param {string} rubrica - Código da rubrica
- * @returns {string} - HTML do ícone correspondente
- */
-function getRubricaIcon(rubrica) {
-    const proventos = ['P001', 'P002', 'P307', 'P031', 'P025', 'P316', 'P317', 'P331', 'R101', 'R102', 'R103'];
-    const descontos = ['D026', 'D031', 'D042', 'D055', 'D070', 'D303', 'D351', 'D019'];
-
-    if (proventos.includes(rubrica)) {
-        return '<i class="bi bi-cash-stack"></i>';
-    } else if (descontos.includes(rubrica)) {
-        return '<i class="bi bi-wallet2"></i>';
-    } else {
-        return '';
-    }
 }
