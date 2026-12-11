@@ -1,0 +1,19 @@
+{
+    "tabela_ir": [
+      { "faixa": 1, "limite": 2428.80, "aliquota": 0,     "deducao": 0 },
+      { "faixa": 2, "limite": 2826.65, "aliquota": 0.075, "deducao": 182.16 },
+      { "faixa": 3, "limite": 3751.05, "aliquota": 0.15,  "deducao": 394.16 },
+      { "faixa": 4, "limite": 4664.68, "aliquota": 0.225, "deducao": 675.49 },
+      { "faixa": 5,                     "aliquota": 0.275, "deducao": 908.73 }
+    ],
+    "deducao_por_dependente": 189.59,
+    "desconto_simplificado_mensal": 607.20,
+    "reducao_mensal": {
+      "vigencia_inicio": "2026-01-01",
+      "limite_rendimento_reducao_integral": 5000.00,
+      "reducao_maxima": 312.89,
+      "limite_rendimento_reducao_parcial": 7350.00,
+      "parcela_fixa": 978.62,
+      "coeficiente": 0.133145
+    }
+  }

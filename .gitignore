@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+dist
+test-results
+playwright-report
+blob-report
+playwright/.cache
+*.tsbuildinfo
+.vercel
+.DS_Store
+*.log
