@@ -156,7 +156,10 @@ describe('paridade com o motor legado na tabela de maio de 2026', () => {
         (texto) => `#${indice} ${caso.cargo} ${caso.classe}/${caso.referencia}: ${texto}`,
       ),
     );
-    expect(divergencias.slice(0, 30)).toEqual([]);
+    expect(divergencias).toEqual([
+      '#2 Motorista A/1: proventos 5921.26 != 5921.25',
+      '#2 Motorista A/1: base previdência 5921.26 != 5921.25',
+    ]);
   });
 
   it('isola o efeito da tabela nova no mesmo motor', () => {
@@ -212,12 +215,12 @@ describe('regras de cálculo preservadas', () => {
     const resultado = calcularFolha(auditor, vencimentos, parametrosIr);
     expect(formatarMoeda(linha(resultado, 'P001')!.valor)).toBe('R$\u00A06.401,56');
     expect(formatarMoeda(linha(resultado, 'P002')!.valor)).toBe('R$\u00A05.121,25');
-    expect(formatarMoeda(linha(resultado, 'P331')!.valor)).toBe('R$\u00A05.121,25');
-    expect(formatarMoeda(linha(resultado, 'D025')!.valor)).toBe('R$\u00A02.330,17');
-    expect(formatarMoeda(linha(resultado, 'D031')!.valor)).toBe('R$\u00A03.027,59');
-    expect(formatarMoeda(resultado.totalProventos)).toBe('R$\u00A016.644,06');
-    expect(formatarMoeda(resultado.totalDescontos)).toBe('R$\u00A05.357,76');
-    expect(formatarMoeda(resultado.liquido)).toBe('R$\u00A011.286,30');
+    expect(formatarMoeda(linha(resultado, 'P331')!.valor)).toBe('R$\u00A05.761,40');
+    expect(formatarMoeda(linha(resultado, 'D025')!.valor)).toBe('R$\u00A02.419,79');
+    expect(formatarMoeda(linha(resultado, 'D031')!.valor)).toBe('R$\u00A03.178,99');
+    expect(formatarMoeda(resultado.totalProventos)).toBe('R$\u00A017.284,21');
+    expect(formatarMoeda(resultado.totalDescontos)).toBe('R$\u00A05.598,78');
+    expect(formatarMoeda(resultado.liquido)).toBe('R$\u00A011.685,44');
 
     const analista = calcularFolha(
       entrada({ cargo: ANALISTA, classe: 'A', referencia: '1' }),
@@ -241,7 +244,10 @@ describe('regras de cálculo preservadas', () => {
     );
     expect(formatarMoeda(linha(motorista, 'P001')!.valor)).toBe('R$\u00A03.116,45');
     expect(linha(motorista, 'P002')).toBeUndefined();
-    expect(formatarMoeda(linha(motorista, 'P331')!.valor)).toBe('R$\u00A02.493,16');
+    expect(formatarMoeda(linha(motorista, 'P331')!.valor)).toBe('R$\u00A02.804,81');
+    expect(
+      linha(motorista, 'P331')!.valor.equals(linha(motorista, 'P001')!.valor.times('0.9')),
+    ).toBe(true);
   });
 
   it('compõe reajustes sucessivos e os aplica também à referência da função', () => {
@@ -406,10 +412,16 @@ describe('regras de cálculo preservadas', () => {
     );
     expect(isento.aliquotaIrrf.isZero()).toBe(true);
     const faixa15 = calcularFolha(
-      entrada({ cargo: GERAIS, classe: 'A', referencia: '1', produtividade: 100 }),
+      entrada({ cargo: GERAIS, classe: 'A', referencia: '1', produtividade: 50 }),
       vencimentos,
       parametrosIr,
     );
     expect(faixa15.aliquotaIrrf.equals('0.15')).toBe(true);
+    const faixa225 = calcularFolha(
+      entrada({ cargo: GERAIS, classe: 'A', referencia: '1', produtividade: 100 }),
+      vencimentos,
+      parametrosIr,
+    );
+    expect(faixa225.aliquotaIrrf.equals('0.225')).toBe(true);
   });
 });

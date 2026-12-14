@@ -60,7 +60,7 @@ A impressão e o PDF usam a caixa de diálogo do navegador (`window.print`).
 
 ## Regras preservadas e pontos para validação
 
-O motor novo está em `src/domain/folha-pagamento` e usa Decimal.js. A comparação com o simulador anterior usa a **mesma** tabela de maio de 2026 nos dois motores, para não misturar mudança de cálculo com atualização salarial. Nos casos de referência, os valores exibidos em centavos coincidem.
+O motor novo está em `src/domain/folha-pagamento` e usa Decimal.js. A comparação com o simulador anterior usa a **mesma** tabela de maio de 2026 nos dois motores, para não misturar mudança de cálculo com atualização salarial. Nos casos de referência, os valores exibidos em centavos coincidem, com uma exceção: no Motorista A/1, 90% do vencimento cai em meio centavo (R$ 2.804,805). O motor decimal arredonda o total para R$ 5.921,26 e o ponto flutuante do simulador anterior arredondaria para R$ 5.921,25.
 
 A atualização salarial, isolada no motor antigo, muda o vencimento-base de:
 
@@ -74,7 +74,7 @@ O que o cálculo continua fazendo, porque era assim no simulador anterior:
 
 - Gratificação de nível superior de 80% só para Auditor/Assessor Técnico e Analista Auxiliar. O Auxiliar Técnico, o Motorista e os Agentes não recebem, ainda quando o vencimento da tabela é igual.
 - Reajustes sucessivos são compostos (`valor × (1 + p1) × (1 + p2)`), e também incidem sobre a referência da função gratificada (vencimento do Auditor A/1).
-- Produtividade: 80% do vencimento, vezes o percentual informado (0 a 100), calculada antes do adicional de tempo de serviço.
+- Produtividade: 90% do vencimento, vezes o percentual informado (0 a 100), calculada antes do adicional de tempo de serviço. O simulador anterior usava 80%.
 - Adicional de tempo de serviço, limitado a 60%, incide sobre vencimento, gratificação de nível superior, títulos, função gratificada e produtividade. Cursos ficam de fora.
 - FINANPREV é 14% dessa base, também sem os cursos.
 - A base do IR mensal inclui os cursos e desconta FINANPREV e R$ 189,59 por dependente.

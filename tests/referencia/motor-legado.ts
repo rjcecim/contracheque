@@ -4,6 +4,7 @@ import type { EntradaFolha, TabelaVencimentos } from '@/domain/folha-pagamento';
  * Transcrição do cálculo de `script.js` (calcularSalario), sem DOM.
  * Usa número IEEE-754 de propósito, para a suíte de paridade comparar o motor
  * novo com o resultado que o simulador anterior exibia.
+ * O abono de produtividade foi atualizado de 80% para 90% do vencimento.
  * O handler do modal sindical, que lia moeda formatada com parseFloat, não entra:
  * calcularSalario reescrevia D351 em seguida pela fórmula numérica.
  */
@@ -88,7 +89,7 @@ export function calcularLegado(
   let produtividade = entrada.produtividade;
   if (Number.isNaN(produtividade) || produtividade < 0) produtividade = 0;
   else if (produtividade > 100) produtividade = 100;
-  const abono = 0.8 * vencimentoBase * (produtividade / 100);
+  const abono = 0.9 * vencimentoBase * (produtividade / 100);
   const ats = atsPercentual * (vencimentoBase + gratificacao + titulos + funcao + abono);
   const basePrevidencia = vencimentoBase + gratificacao + titulos + ats + abono + funcao;
   const finanprev = 0.14 * basePrevidencia;

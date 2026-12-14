@@ -24,7 +24,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import {
   cargoRecebeGratificacaoNivelSuperior,
@@ -177,26 +176,19 @@ export function FormularioFolha({ form, vencimentos }: FormularioFolhaProps) {
           </div>
 
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="ats">Adicional de tempo de serviço</Label>
-              <span className="text-sm font-semibold text-primary">{ats}%</span>
-            </div>
-            <Slider
+            <Label htmlFor="ats">Adicional de tempo de serviço (%)</Label>
+            <Input
               id="ats"
+              type="number"
               min={0}
               max={60}
-              step={5}
-              value={[ats]}
-              aria-label="Adicional de tempo de serviço"
-              onValueChange={(valor) => {
-                const proximo = Array.isArray(valor) ? valor[0] : valor;
-                if (typeof proximo === 'number') form.setValue('adicionalTempoServico', proximo);
-              }}
+              step={1}
+              {...form.register('adicionalTempoServico', { valueAsNumber: true })}
             />
-            <div className="flex justify-between text-xs text-muted-foreground">
-              <span>0%</span>
-              <span>Limite de 60%</span>
-            </div>
+            <p className="text-xs text-muted-foreground">
+              De 0 a 60. O percentual incide sobre vencimento, gratificação, títulos, função e
+              abono.
+            </p>
           </div>
         </CardContent>
       </Card>
@@ -252,6 +244,9 @@ export function FormularioFolha({ form, vencimentos }: FormularioFolhaProps) {
               step={1}
               {...form.register('produtividade', { valueAsNumber: true })}
             />
+            <p className="text-xs text-muted-foreground">
+              90% do vencimento × este percentual, de 0 a 100.
+            </p>
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-3">

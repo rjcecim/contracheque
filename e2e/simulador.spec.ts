@@ -63,6 +63,14 @@ test('aplica reajustes sucessivos compostos', async ({ page }) => {
   await expect(page.locator('[data-codigo="P001"]')).toContainText('6.923,29');
 });
 
+test('aplica o percentual do adicional de tempo de serviço', async ({ page }) => {
+  await page.goto('/contracheque/');
+  await cargoClasseReferencia(page, /Auditor de Controle Externo/, 'A', '1');
+  await page.getByLabel('Adicional de tempo de serviço (%)').fill('10');
+  await expect(page.locator('[data-codigo="P031"]')).toContainText('10%');
+  await expect(page.locator('[data-codigo="P031"]')).toContainText('1.728,42');
+});
+
 test('mostra o demonstrativo de férias', async ({ page }) => {
   await page.goto('/contracheque/');
   await cargoClasseReferencia(page, /Auditor de Controle Externo/, 'A', '1');
@@ -75,6 +83,7 @@ test('mostra o demonstrativo de férias', async ({ page }) => {
 test('percorre a isenção e a faixa de 15% do imposto de renda', async ({ page }) => {
   await page.goto('/contracheque/');
   await cargoClasseReferencia(page, 'Agente Auxiliar de Serviços Gerais', 'A', '1');
+  await page.getByLabel('Abono de produtividade (%)').fill('50');
   await expect(page.locator('[data-codigo="D031"]')).toContainText('15,0%');
   await page.getByLabel('Abono de produtividade (%)').fill('0');
   await expect(page.locator('[data-codigo="D031"]')).toContainText('0,0%');

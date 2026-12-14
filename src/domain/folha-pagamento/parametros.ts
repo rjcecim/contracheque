@@ -4,7 +4,7 @@
  */
 export const TAXAS = {
   gratificacaoNivelSuperior: '0.80',
-  abonoProdutividade: '0.80',
+  abonoProdutividade: '0.90',
   cursos: '0.10',
   especializacao: '0.15',
   mestrado: '0.25',

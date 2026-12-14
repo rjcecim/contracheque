@@ -25,7 +25,7 @@ import type {
  * 2. Cursos (10%) e títulos sobre o vencimento reajustado.
  * 3. Gratificação de nível superior (80%), só para os cargos elegíveis, em rubrica própria.
  * 4. Função gratificada sobre o Auditor A/1, com os mesmos reajustes.
- * 5. Abono de produtividade (80% do vencimento × percentual), antes do ATS.
+ * 5. Abono de produtividade (90% do vencimento × percentual), antes do ATS.
  * 6. ATS sobre vencimento + gratificação + títulos + função + abono. Cursos ficam de fora.
  * 7. Base de previdência = essa mesma soma (sem cursos). FINANPREV = 14%.
  * 8. Base de IR = proventos mensais, inclusive cursos, menos FINANPREV e dependentes.

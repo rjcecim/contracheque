@@ -48,7 +48,7 @@ export interface EntradaFolha {
    */
   abonoPermanencia: boolean;
   dependentes: number;
-  /** Percentual de 0 a 100 sobre a base de 80% do vencimento. */
+  /** Percentual de 0 a 100 sobre a base de 90% do vencimento. */
   produtividade: number;
   /** Percentuais sucessivos, compostos sobre o valor já reajustado. */
   reajustes: number[];
