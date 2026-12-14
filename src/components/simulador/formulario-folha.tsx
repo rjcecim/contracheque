@@ -24,6 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import {
   cargoRecebeGratificacaoNivelSuperior,
@@ -176,19 +177,26 @@ export function FormularioFolha({ form, vencimentos }: FormularioFolhaProps) {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="ats">Adicional de tempo de serviço (%)</Label>
-            <Input
+            <div className="flex items-center justify-between">
+              <Label htmlFor="ats">Adicional de tempo de serviço (%)</Label>
+              <span className="text-sm font-semibold text-primary">{ats}%</span>
+            </div>
+            <Slider
               id="ats"
-              type="number"
               min={0}
               max={60}
-              step={1}
-              {...form.register('adicionalTempoServico', { valueAsNumber: true })}
+              step={5}
+              value={ats}
+              getAriaLabel={() => 'Adicional de tempo de serviço (%)'}
+              onValueChange={(valor) => {
+                const proximo = Array.isArray(valor) ? valor[0] : valor;
+                if (typeof proximo === 'number') form.setValue('adicionalTempoServico', proximo);
+              }}
             />
-            <p className="text-xs text-muted-foreground">
-              De 0 a 60. O percentual incide sobre vencimento, gratificação, títulos, função e
-              abono.
-            </p>
+            <div className="flex justify-between text-xs text-muted-foreground">
+              <span>0%</span>
+              <span>De 5 em 5, até 60%</span>
+            </div>
           </div>
         </CardContent>
       </Card>

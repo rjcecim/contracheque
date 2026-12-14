@@ -66,7 +66,10 @@ test('aplica reajustes sucessivos compostos', async ({ page }) => {
 test('aplica o percentual do adicional de tempo de serviço', async ({ page }) => {
   await page.goto('/contracheque/');
   await cargoClasseReferencia(page, /Auditor de Controle Externo/, 'A', '1');
-  await page.getByLabel('Adicional de tempo de serviço (%)').fill('10');
+  const adicional = page.getByRole('slider', { name: 'Adicional de tempo de serviço (%)' });
+  await adicional.focus();
+  await adicional.press('ArrowRight');
+  await adicional.press('ArrowRight');
   await expect(page.locator('[data-codigo="P031"]')).toContainText('10%');
   await expect(page.locator('[data-codigo="P031"]')).toContainText('1.728,42');
 });
