@@ -15,8 +15,8 @@ export const TAXAS = {
   unimed: '0.045',
   audTce: '0.008',
   sindicontas: '40.00',
-  astcempMensalidade: '81.37',
-  uniodontoPorBeneficiario: '35.38',
+  astcempMensalidade: '88.13',
+  uniodontoPorBeneficiario: '36.07',
 } as const;
 
 export const LIMITE_ATS = 60;

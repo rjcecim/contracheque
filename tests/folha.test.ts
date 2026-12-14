@@ -354,8 +354,8 @@ describe('regras de cálculo preservadas', () => {
       true,
     );
     expect(linha(resultado, 'D303')!.valor.equals('40.00')).toBe(true);
-    expect(linha(resultado, 'D019')!.valor.equals('81.37')).toBe(true);
-    expect(linha(resultado, 'D042')!.valor.equals(new Decimal('35.38').times(2))).toBe(true);
+    expect(linha(resultado, 'D019')!.valor.equals('88.13')).toBe(true);
+    expect(linha(resultado, 'D042')!.valor.equals(new Decimal('36.07').times(2))).toBe(true);
     const baseAud = linha(resultado, 'P001')!.valor.plus(linha(resultado, 'P002')!.valor);
     expect(linha(resultado, 'D351')!.valor.equals(baseAud.times('0.008'))).toBe(true);
     const semDependente = calcularFolha(auditor, vencimentos, parametrosIr);

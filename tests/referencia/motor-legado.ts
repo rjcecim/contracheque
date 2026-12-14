@@ -181,7 +181,7 @@ export function calcularLegado(
     });
   }
   if (entrada.astcempMensalidade) {
-    linhas.push({ rubrica: 'D019', descricao: 'ASTCEMP-MENSALIDADE', valor: 81.37 });
+    linhas.push({ rubrica: 'D019', descricao: 'ASTCEMP-MENSALIDADE', valor: 88.13 });
   }
   const beneficiarios =
     Number.isFinite(entrada.beneficiariosUniodonto) && entrada.beneficiariosUniodonto > 0
@@ -191,7 +191,7 @@ export function calcularLegado(
     linhas.push({
       rubrica: 'D042',
       descricao: `ASTCEMP-UNIODONTO | BENEFICIÁRIOS (${beneficiarios})`,
-      valor: 35.38 * beneficiarios,
+      valor: 36.07 * beneficiarios,
     });
   }
 

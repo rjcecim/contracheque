@@ -79,7 +79,7 @@ O que o cálculo continua fazendo, porque era assim no simulador anterior:
 - FINANPREV é 14% dessa base, também sem os cursos.
 - A base do IR mensal inclui os cursos e desconta FINANPREV e R$ 189,59 por dependente.
 - Férias são 1/3 dessa remuneração, com cursos. O IR das férias desconta os dependentes e não desconta o FINANPREV.
-- TCE-UNIMED Belém é 4,5% da base previdenciária. AUD-TCE/PA é 0,8% de vencimento mais gratificação de nível superior. SINDICONTAS-PA é R$ 40,00. ASTCEMP-Mensalidade é R$ 81,37. UNIODONTO é R$ 35,38 por beneficiário.
+- TCE-UNIMED Belém é 4,5% da base previdenciária. AUD-TCE/PA é 0,8% de vencimento mais gratificação de nível superior. SINDICONTAS-PA é R$ 40,00. ASTCEMP-Mensalidade é R$ 88,13. UNIODONTO é R$ 36,07 por beneficiário. O simulador anterior usava R$ 81,37 e R$ 35,38.
 - O arredondamento half-up para duas casas acontece na apresentação. As rubricas não são arredondadas antes de compor totais, como no `toLocaleString` anterior. Por isso a soma visual das linhas pode diferir um centavo do total em algum caso de fronteira; isso não apareceu nos casos de referência.
 
 Ainda sem mudar a regra, porque o simulador anterior não aplicava:
