@@ -1,0 +1,2 @@
+src/data/*.json text eol=lf
+tests/referencia/fixtures/*.json text eol=lf

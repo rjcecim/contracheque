@@ -33,7 +33,7 @@ npm run preview
 
 O build gera a pasta `out`. A pré-visualização serve essa pasta em <http://127.0.0.1:4173/contracheque/>, o mesmo subcaminho usado no GitHub Pages.
 
-O workflow `.github/workflows/ci.yml` roda a verificação em pull requests e, depois do push na branch `main`, publica `out` com GitHub Actions. Em **Settings → Pages** do repositório, a origem precisa ser **GitHub Actions**. O endereço publicado fica `https://rjcecim.github.io/contracheque/`.
+O workflow `.github/workflows/ci.yml` roda a verificação em pull requests e, depois do push na branch `main`, publica `out` com GitHub Actions. Em **Settings → Pages** do repositório, a origem precisa ser **GitHub Actions**. No plano gratuito o repositório precisa ser público. O endereço publicado fica `https://rjcecim.github.io/contracheque/`.
 
 ## Rubricas
 

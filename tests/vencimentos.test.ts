@@ -12,7 +12,7 @@ describe('tabela de vencimentos de maio de 2026', () => {
     const arquivo = path.resolve('src/data/vencimentos.json');
     const conteudo = fs.readFileSync(arquivo);
     const hash = createHash('sha256').update(conteudo).digest('hex');
-    expect(hash).toBe('f20315e9aa25d3c293036ee653cc78aa07248ca5e32834f456c14a1cf8159d11');
+    expect(hash).toBe('6222dbbbb784ddafbc264214576d4d2e2a66b1dbb5759fa6dd28bf39b14d03db');
 
     const tabela = validarTabelaVencimentos(vencimentos);
     expect(Object.keys(tabela)).toEqual([...GRUPOS_CARGO]);
